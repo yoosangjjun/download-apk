@@ -1,0 +1,12 @@
+# OS
+.DS_Store
+
+# Downloads
+download/*
+!download/.gitkeep
+
+# Node
+node_modules/
+
+# Logs
+*.log

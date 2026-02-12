@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오프아웃 APK 다운로드</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #ebeef3;
+        min-height: 100vh;
+        padding: 10px;
+        line-height: 1.4;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(74, 150, 96, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: #4a9660;
+        color: white;
+        padding: 28px 15px 24px;
+        text-align: center;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .header-logo {
+        width: 110px;
+        height: auto;
+        margin-bottom: 8px;
+      }
+
+      .header h1 {
+        font-size: 18px;
+        margin-bottom: 4px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+
+      .header p {
+        font-size: 13px;
+        opacity: 0.5;
+        font-weight: 400;
+      }
+
+      .content {
+        padding: 15px;
+      }
+
+      /* Tab styles */
+      .tab-container {
+        margin: 20px 0;
+      }
+
+      .tab-buttons {
+        display: flex;
+        background: #ebeef3;
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 20px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: #9aa4b5;
+        position: relative;
+      }
+
+      .tab-btn.active {
+        background: #4a9660;
+        color: white;
+        box-shadow: 0 2px 8px rgba(74, 150, 96, 0.25);
+      }
+
+      .tab-btn:not(.active):hover {
+        background: rgba(74, 150, 96, 0.08);
+        color: #3d8550;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+        animation: fadeInTab 0.3s ease-out;
+      }
+
+      @keyframes fadeInTab {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Env badge */
+      .env-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-left: 6px;
+      }
+
+      .env-badge.dev,
+      .env-badge.stg {
+        background: #e0f0e4;
+        color: #3a7d4a;
+      }
+
+      /* Stats */
+      .stats {
+        background: #f4f6f9;
+        padding: 16px;
+        border-radius: 12px;
+        text-align: center;
+        margin: 15px 0;
+        border: 1px solid #dbe0e8;
+      }
+
+      .stats h3 {
+        color: #2d7a42;
+        font-size: 26px;
+        margin-bottom: 4px;
+        font-weight: 800;
+      }
+
+      .stats p {
+        color: #9aa4b5;
+        font-size: 13px;
+      }
+
+      /* App list */
+      .app-list {
+        margin: 20px 0;
+      }
+
+      .app-item {
+        background: white;
+        border: 1px solid #dbe0e8;
+        border-radius: 14px;
+        margin-bottom: 12px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(74, 150, 96, 0.08);
+        transition: all 0.2s ease;
+        touch-action: manipulation;
+        animation: fadeInUp 0.5s ease-out;
+      }
+
+      .app-item:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(74, 150, 96, 0.12);
+      }
+
+      .app-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .app-icon {
+        width: 48px;
+        height: 48px;
+        background-color: #4a9660;
+        border-radius: 12px;
+        margin-right: 14px;
+        flex-shrink: 0;
+        background-image: url("./logo.svg");
+        background-size: 65%;
+        background-position: center;
+        background-repeat: no-repeat;
+        font-size: 0;
+        line-height: 0;
+        color: transparent;
+        overflow: hidden;
+      }
+
+      .app-info {
+        flex: 1;
+      }
+
+      .app-info h3 {
+        color: #1a3a24;
+        font-size: 17px;
+        margin-bottom: 3px;
+        font-weight: 700;
+      }
+
+      .app-info p {
+        color: #9aa4b5;
+        font-size: 13px;
+      }
+
+      .app-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .detail-item {
+        background: #f4f6f9;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .detail-label {
+        color: #9aa4b5;
+        font-size: 11px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 500;
+      }
+
+      .detail-value {
+        color: #1a3a24;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .version-badge {
+        background: #e0f0e4;
+        color: #2d7a42;
+        padding: 3px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* Download button */
+      .download-btn {
+        background: #4a9660;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        transition: all 0.2s ease;
+        width: 100%;
+        min-height: 48px;
+        touch-action: manipulation;
+      }
+
+      .download-btn:hover {
+        background: #3e8a54;
+        transform: translateY(-1px);
+      }
+
+      .download-btn::before {
+        content: "\2193";
+        margin-right: 8px;
+        font-size: 18px;
+        font-weight: 900;
+      }
+
+      /* Warning */
+      .warning {
+        background: #f4f6f9;
+        border: 1px solid #dbe0e8;
+        color: #6b7a8e;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 20px 0;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .warning::before {
+        content: "\26A0\FE0F ";
+        font-size: 14px;
+      }
+
+      /* Header buttons */
+      .header-btn {
+        position: absolute;
+        top: 15px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .header-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: scale(1.05);
+      }
+
+      .header-btn:active {
+        transform: scale(0.95);
+      }
+
+      .refresh-btn {
+        left: 15px;
+      }
+
+      .refresh-btn:hover {
+        animation: rotateRefresh 0.6s ease-in-out;
+      }
+
+      @keyframes rotateRefresh {
+        0% {
+          transform: rotate(0deg) scale(1.05);
+        }
+        100% {
+          transform: rotate(360deg) scale(1.05);
+        }
+      }
+
+      .theme-toggle {
+        right: 15px;
+      }
+
+      .header-content {
+        flex: 1;
+        margin: 0 60px;
+        min-width: 0;
+      }
+
+      /* Responsive - small screens */
+      @media (max-width: 420px) {
+        .header h1 {
+          font-size: 16px;
+        }
+        .header p {
+          font-size: 11px;
+        }
+        .header-btn {
+          width: 40px;
+          height: 40px;
+          top: 12px;
+        }
+        .header-content {
+          margin: 0 54px;
+        }
+        .header-logo {
+          width: 90px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .header h1 {
+          font-size: 15px;
+        }
+        .header p {
+          font-size: 10px;
+        }
+        .header-btn {
+          width: 36px;
+          height: 36px;
+          top: 10px;
+          font-size: 15px;
+        }
+        .header-content {
+          margin: 0 46px;
+        }
+        .header-logo {
+          width: 80px;
+        }
+      }
+
+      @media (max-width: 320px) {
+        .container {
+          margin: 5px;
+          border-radius: 10px;
+        }
+        .header {
+          padding: 18px 10px 15px;
+        }
+        .content {
+          padding: 10px;
+        }
+        .app-item {
+          padding: 12px;
+        }
+        .app-icon {
+          width: 40px;
+          height: 40px;
+          margin-right: 12px;
+        }
+        .app-info h3 {
+          font-size: 15px;
+        }
+        .app-details {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .header-logo {
+          width: 70px;
+        }
+      }
+
+      @media (orientation: landscape) and (max-height: 500px) {
+        .header {
+          padding: 15px;
+        }
+        .header h1 {
+          font-size: 16px;
+          margin-bottom: 3px;
+        }
+        .header-logo {
+          width: 80px;
+          margin-bottom: 4px;
+        }
+        .content {
+          padding: 10px;
+        }
+        .app-item {
+          margin-bottom: 10px;
+          padding: 12px;
+        }
+      }
+
+      /* Dark mode */
+      .dark-mode {
+        background: #131a21;
+      }
+
+      .dark-mode .container {
+        background: #1a2230;
+        color: #e0e6ec;
+      }
+
+      .dark-mode .tab-buttons {
+        background: #232e3a;
+      }
+
+      .dark-mode .tab-btn {
+        color: #8c9db0;
+      }
+
+      .dark-mode .tab-btn.active {
+        color: #ffffff;
+      }
+
+      .dark-mode .tab-btn:not(.active):hover {
+        background: rgba(74, 150, 96, 0.1);
+        color: #5cb86a;
+      }
+
+      .dark-mode .env-badge.dev,
+      .dark-mode .env-badge.stg {
+        background: #1e3328;
+        color: #66bb6a;
+      }
+
+      .dark-mode .stats,
+      .dark-mode .app-item,
+      .dark-mode .warning {
+        background: #232e3a;
+        border-color: #32404e;
+      }
+
+      .dark-mode .stats p,
+      .dark-mode .app-info p,
+      .dark-mode .detail-label,
+      .dark-mode .warning {
+        color: #9bafc0;
+      }
+
+      .dark-mode .stats h3,
+      .dark-mode .detail-value {
+        color: #e8edf2;
+      }
+
+      .dark-mode .app-icon {
+        background-color: #2e3c4a;
+      }
+
+      .dark-mode .app-info h3 {
+        color: #f2f5f8;
+      }
+
+      .dark-mode .detail-item {
+        background: #1a2230;
+      }
+
+      .dark-mode .version-badge {
+        background: #1e3328;
+        color: #66bb6a;
+      }
+
+      /* Transitions (dark mode toggle) */
+      body,
+      .container,
+      .detail-item,
+      .stats,
+      .download-btn,
+      .tab-buttons,
+      .tab-btn,
+      .version-badge,
+      .warning {
+        transition:
+          background-color 0.3s ease,
+          color 0.3s ease,
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Scroll to top button */
+      .scroll-to-top {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 48px;
+        height: 48px;
+        background: #4a9660;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(74, 150, 96, 0.25);
+        z-index: 1000;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .scroll-to-top::before {
+        content: "";
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 10px solid white;
+      }
+
+      .scroll-to-top.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .scroll-to-top:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 16px rgba(74, 150, 96, 0.35);
+      }
+
+      .scroll-to-top:active {
+        transform: scale(0.95);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <button
+          class="header-btn refresh-btn"
+          onclick="refreshPage()"
+          id="refreshBtn"
+        >
+          🔄
+        </button>
+
+        <div class="header-content">
+          <img src="./logo.svg" alt="OFFOUT" class="header-logo" />
+          <!-- <h1>오프아웃 APK</h1> -->
+          <p>모바일에서 간편하게 다운로드</p>
+        </div>
+
+        <button
+          class="header-btn theme-toggle"
+          onclick="toggleDarkMode()"
+          id="themeToggle"
+        >
+          🌙
+        </button>
+      </div>
+
+      <div class="content">
+        <div class="stats">
+          <h3 id="statsCount">1</h3>
+          <p>사용 가능한 버전</p>
+        </div>
+
+        <div class="tab-container">
+          <div class="tab-buttons">
+            <button
+              class="tab-btn active"
+              onclick="switchTab('dev')"
+              id="devTab"
+            >
+              🛠️ DEV
+              <span class="env-badge dev">개발</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('stg')" id="stgTab">
+              🚀 STG
+              <span class="env-badge stg">스테이징</span>
+            </button>
+          </div>
+
+          <!-- DEV 환경 탭 -->
+          <div class="tab-content active" id="devContent">
+            <div class="app-list">
+              <!-- GENERATED DEV LIST START -->
+              <div class="app-item">
+                <div class="app-header">
+                  <div class="app-icon"></div>
+                  <div class="app-info">
+                    <h3>오프아웃 v1.2.000</h3>
+                    <p>최신 개발 버전 (권장)</p>
+                  </div>
+                </div>
+
+                <div class="app-details">
+                  <div class="detail-item">
+                    <div class="detail-label">버전</div>
+                    <div class="detail-value">
+                      <span class="version-badge">v1.2.000</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">빌드</div>
+                    <div class="detail-value">c132</div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">출시일</div>
+                    <div class="detail-value">2026-02-06</div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">상태</div>
+                    <div class="detail-value">🟢 최신</div>
+                  </div>
+                </div>
+
+                <a
+                  href="./download/OFFOUT_dev_20260206_c132_v1.2.000_release.apk"
+                  class="download-btn"
+                  download
+                  >다운로드</a
+                >
+              </div>
+              <!-- GENERATED DEV LIST END -->
+            </div>
+          </div>
+
+          <!-- STG 환경 탭 -->
+          <div class="tab-content" id="stgContent">
+            <div class="app-list">
+              <!-- GENERATED STG LIST START -->
+              <div class="app-item">
+                <div class="app-header">
+                  <div class="app-icon"></div>
+                  <div class="app-info">
+                    <h3>오프아웃 v1.1.58</h3>
+                    <p>최신 스테이징 버전 (권장)</p>
+                  </div>
+                </div>
+
+                <div class="app-details">
+                  <div class="detail-item">
+                    <div class="detail-label">버전</div>
+                    <div class="detail-value">
+                      <span class="version-badge">v1.1.58</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">빌드</div>
+                    <div class="detail-value">c88</div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">출시일</div>
+                    <div class="detail-value">2025-12-08</div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-label">상태</div>
+                    <div class="detail-value">🟢 최신</div>
+                  </div>
+                </div>
+
+                <a
+                  href="./download/OFFOUT_stg_20251208_c88_v1.1.58_release.apk"
+                  class="download-btn"
+                  download
+                  >다운로드</a
+                >
+              </div>
+              <!-- GENERATED STG LIST END -->
+            </div>
+          </div>
+        </div>
+
+        <div class="warning">
+          설정 → 보안 → 알 수 없는 소스에서 앱 설치를 허용해주세요.
+        </div>
+      </div>
+    </div>
+
+    <!-- 스크롤 상단 이동 버튼 -->
+    <button
+      class="scroll-to-top"
+      id="scrollToTop"
+      onclick="scrollToTop()"
+    ></button>
+
+    <script>
+      // 햅틱 피드백 헬퍼
+      function haptic(ms) {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      }
+
+      // 다크모드 아이콘 동기화
+      function applyThemeIcon(isDark) {
+        document.getElementById("themeToggle").textContent = isDark
+          ? "☀️"
+          : "🌙";
+      }
+
+      // 버전 카운트 업데이트
+      function updateStats(tabName) {
+        const content = tabName
+          ? document.getElementById(tabName + "Content")
+          : document.querySelector(".tab-content.active");
+        if (!content) return;
+        document.getElementById("statsCount").textContent = String(
+          content.querySelectorAll(".app-item").length,
+        );
+      }
+
+      // 탭 전환
+      function switchTab(tabName) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((c) => c.classList.remove("active"));
+        document.getElementById(tabName + "Tab").classList.add("active");
+        document.getElementById(tabName + "Content").classList.add("active");
+        updateStats(tabName);
+        haptic(20);
+      }
+
+      // 새로고침
+      function refreshPage() {
+        document.getElementById("refreshBtn").style.animation =
+          "rotateRefresh 0.6s ease-in-out";
+        haptic(30);
+        setTimeout(() => window.location.reload(), 300);
+      }
+
+      // 다크모드 토글
+      function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const isDark = document.body.classList.contains("dark-mode");
+        applyThemeIcon(isDark);
+        localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+      }
+
+      // 스크롤 상단 이동
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        haptic(30);
+      }
+
+      // 페이지 로드 시 초기화
+      document.addEventListener("DOMContentLoaded", function () {
+        const saved = localStorage.getItem("darkMode");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        const isDark = saved === "enabled" || (saved === null && prefersDark);
+        if (isDark) document.body.classList.add("dark-mode");
+        applyThemeIcon(isDark);
+        updateStats();
+      });
+
+      // 시스템 테마 변경 감지
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", function (e) {
+          if (localStorage.getItem("darkMode") !== null) return;
+          document.body.classList.toggle("dark-mode", e.matches);
+          applyThemeIcon(e.matches);
+        });
+
+      // 다운로드 햅틱 피드백
+      document.querySelectorAll(".download-btn").forEach((btn) => {
+        btn.addEventListener("click", () => haptic(50));
+      });
+
+      // 스크롤 버튼 표시/숨김
+      window.addEventListener("scroll", function () {
+        document
+          .getElementById("scrollToTop")
+          .classList.toggle("visible", window.scrollY > 300);
+      });
+
+      // 터치 피드백
+      document.querySelectorAll(".app-item").forEach((item) => {
+        item.addEventListener("touchstart", function () {
+          this.style.transform = "scale(0.98)";
+        });
+        item.addEventListener("touchend", function () {
+          this.style.transform = "scale(1)";
+        });
+      });
+    </script>
+  </body>
+</html>
